@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "auroravisuals",
+  "version": "${version}",
+  "name": "Aurora Visuals",
+  "description": "Client-side PvP visuals with synced lyrics.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.aurora.Aurora"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

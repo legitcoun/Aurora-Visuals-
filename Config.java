@@ -1,0 +1,45 @@
+package dev.aurora;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import net.fabricmc.loader.api.FabricLoader;
+
+public final class Config {
+    public Map<String, Boolean> modules = new HashMap<>();
+    /** HUD position as a fraction of the screen: {x, y}. */
+    public Map<String, float[]> positions = new HashMap<>();
+    public int theme = 0;
+    public int lyricsOffsetMs = 0;
+
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static Config instance;
+
+    private static Path file() {
+        return FabricLoader.getInstance().getConfigDir().resolve("auroravisuals.json");
+    }
+
+    public static Config get() {
+        if (instance == null) {
+            try {
+                if (Files.exists(file())) instance = GSON.fromJson(Files.readString(file()), Config.class);
+            } catch (Exception e) {
+                Aurora.LOG.warn("Could not read config, using defaults", e);
+            }
+            if (instance == null) instance = new Config();
+        }
+        return instance;
+    }
+
+    public static void save() {
+        try {
+            Files.writeString(file(), GSON.toJson(get()));
+        } catch (IOException e) {
+            Aurora.LOG.warn("Could not save config", e);
+        }
+    }
+}
