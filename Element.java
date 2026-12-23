@@ -12,7 +12,8 @@ public enum Element {
     EFFECTS(Module.EFFECTS, 120, 60, 0.01f, 0.30f),
     TARGET(Module.TARGET, 140, 40, 0.55f, 0.55f),
     COMBO(Module.COMBO, 70, 16, 0.46f, 0.62f),
-    LYRICS(Module.LYRICS, 220, 76, 0.70f, 0.05f);
+    LYRICS(Module.LYRICS, 220, 76, 0.70f, 0.05f),
+    TPS(Module.TPS, 70, 16, 1f, 1f);
 
     public final Module module;
     public final int width, height;

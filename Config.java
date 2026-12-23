@@ -13,6 +13,8 @@ public final class Config {
     public Map<String, Boolean> modules = new HashMap<>();
     /** HUD position as a fraction of the screen: {x, y}. */
     public Map<String, float[]> positions = new HashMap<>();
+    /** Menu category panels, pixel positions. */
+    public Map<String, int[]> panels = new HashMap<>();
     public int theme = 0;
     public int lyricsOffsetMs = 0;
 

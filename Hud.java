@@ -85,6 +85,8 @@ public final class Hud {
                 }
             }
             case LYRICS -> lyrics(g, font, x, y, preview);
+            // Right aligned, so it sits flush in the corner.
+            case TPS -> label(g, font, x + e.width - font.width(Tps.text()) - 12, y, Tps.text());
         }
     }
 

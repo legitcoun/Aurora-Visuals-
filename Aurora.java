@@ -6,13 +6,16 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.aurora.fx.Effects;
 import dev.aurora.gui.MenuScreen;
 import dev.aurora.hud.Hud;
+import dev.aurora.hud.Tps;
 import dev.aurora.lyrics.Lyrics;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
@@ -40,6 +43,9 @@ public final class Aurora implements ClientModInitializer {
             if (level.isClientSide()) Effects.attack(entity);
             return InteractionResult.PASS;
         });
+
+        WorldRenderEvents.AFTER_ENTITIES.register(Effects::render);
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> Tps.reset());
 
         HudRenderCallback.EVENT.register((graphics, delta) -> Hud.render(graphics));
 

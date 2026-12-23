@@ -9,11 +9,15 @@ public enum Module {
     TARGET("Target HUD", Category.HUD, true),
     COMBO("Combo counter", Category.HUD, true),
     CROSSHAIR("Crosshair ring", Category.HUD, false),
+    TPS("TPS", Category.HUD, true),
     JUMP_CIRCLE("Jump circles", Category.WORLD, true),
     HIT_PARTICLES("Hit particles", Category.WORLD, true),
+    HIT_BUBBLES("Hit bubbles", Category.WORLD, true),
     KILL_EFFECT("Kill effect", Category.WORLD, true),
-    TRAIL("Trail", Category.WORLD, false),
+    TRAIL("Trail", Category.WORLD, true),
     CHINA_HAT("China hat (F5)", Category.WORLD, true),
+    TARGET_RING("Target ring", Category.WORLD, true),
+    FIREFLIES("Fireflies", Category.WORLD, true),
     LYRICS("Lyrics flow", Category.MUSIC, true);
 
     public enum Category { HUD, WORLD, MUSIC }

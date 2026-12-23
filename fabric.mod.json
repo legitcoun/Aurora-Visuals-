@@ -6,6 +6,7 @@
   "description": "Client-side PvP visuals with synced lyrics.",
   "environment": "client",
   "entrypoints": { "client": ["dev.aurora.Aurora"] },
+  "mixins": ["auroravisuals.mixins.json"],
   "depends": {
     "fabricloader": ">=0.18.1",
     "minecraft": "1.21.4",
