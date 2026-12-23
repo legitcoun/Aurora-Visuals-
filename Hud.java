@@ -3,6 +3,7 @@ package dev.aurora.hud;
 import dev.aurora.Module;
 import dev.aurora.Theme;
 import dev.aurora.fx.Effects;
+import dev.aurora.gui.HudEditorScreen;
 import dev.aurora.lyrics.Lyrics;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -27,7 +28,8 @@ public final class Hud {
     public static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         countClicks(mc);
-        if (mc.player == null || mc.options.hideGui) return;
+        // The editor draws the elements itself; drawing them twice would spoil the opacity preview.
+        if (mc.player == null || mc.options.hideGui || mc.screen instanceof HudEditorScreen) return;
 
         int w = g.guiWidth(), h = g.guiHeight();
         for (Element e : Element.values()) {
@@ -58,7 +60,25 @@ public final class Hud {
     }
 
     /** @param preview true in the HUD editor, where empty elements show sample content. */
-    public static void draw(GuiGraphics g, Minecraft mc, Element e, int x, int y, boolean preview) {
+    public static void draw(GuiGraphics g, Minecraft mc, Element e, int left, int top, boolean preview) {
+        opacity = e.opacity();
+        g.pose().pushPose();
+        g.pose().translate(left, top, 0);
+        g.pose().scale(e.scale(), e.scale(), 1);
+        content(g, mc, e, 0, 0, preview);
+        g.pose().popPose();
+        opacity = 1f;
+    }
+
+    private static float opacity = 1f;
+
+    /** Applies the element's opacity to a colour. */
+    private static int fade(int color) {
+        int a = Math.max(4, Math.round((color >>> 24) * opacity));
+        return a << 24 | color & 0xFFFFFF;
+    }
+
+    private static void content(GuiGraphics g, Minecraft mc, Element e, int x, int y, boolean preview) {
         Font font = mc.font;
         LocalPlayer p = mc.player;
         if (p == null) return;
@@ -91,21 +111,21 @@ public final class Hud {
     }
 
     private static void panel(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x + 1, y, x + w - 1, y + h, 0xA0101018);
-        g.fill(x, y + 1, x + 1, y + h - 1, 0xA0101018);
-        g.fill(x + w - 1, y + 1, x + w, y + h - 1, 0xA0101018);
+        g.fill(x + 1, y, x + w - 1, y + h, fade(0xA0101018));
+        g.fill(x, y + 1, x + 1, y + h - 1, fade(0xA0101018));
+        g.fill(x + w - 1, y + 1, x + w, y + h - 1, fade(0xA0101018));
     }
 
     private static void label(GuiGraphics g, Font font, int x, int y, String text) {
         int w = font.width(text) + 12;
         panel(g, x, y, w, 16);
-        g.fill(x + 2, y + 3, x + 4, y + 13, Theme.color(0));
-        g.drawString(font, text, x + 7, y + 4, 0xFFFFFFFF, true);
+        g.fill(x + 2, y + 3, x + 4, y + 13, fade(Theme.color(0)));
+        g.drawString(font, text, x + 7, y + 4, fade(0xFFFFFFFF), true);
     }
 
     private static void key(GuiGraphics g, Font font, int x, int y, int w, String text, boolean down) {
-        g.fill(x, y, x + w, y + 20, down ? Theme.alpha(Theme.color(x * 0.02f), 0.85f) : 0xA0101018);
-        g.drawString(font, text, x + (w - font.width(text)) / 2, y + 6, 0xFFFFFFFF, true);
+        g.fill(x, y, x + w, y + 20, fade(down ? Theme.alpha(Theme.color(x * 0.02f), 0.85f) : 0xA0101018));
+        g.drawString(font, text, x + (w - font.width(text)) / 2, y + 6, fade(0xFFFFFFFF), true);
     }
 
     private static void armor(GuiGraphics g, Font font, LocalPlayer p, int x, int y, boolean preview) {
@@ -145,12 +165,12 @@ public final class Hud {
         healthShown += (Math.min(1, health / max) - healthShown) * 0.12f;
 
         panel(g, x, y, 140, 40);
-        g.drawString(mc.font, mc.font.plainSubstrByWidth(name, 128), x + 6, y + 6, 0xFFFFFFFF, true);
-        g.drawString(mc.font, String.format("%.1f HP", health), x + 6, y + 18, 0xFFB8B8C8, true);
-        g.fill(x + 6, y + 31, x + 134, y + 35, 0xFF2A2A36);
+        g.drawString(mc.font, mc.font.plainSubstrByWidth(name, 128), x + 6, y + 6, fade(0xFFFFFFFF), true);
+        g.drawString(mc.font, String.format("%.1f HP", health), x + 6, y + 18, fade(0xFFB8B8C8), true);
+        g.fill(x + 6, y + 31, x + 134, y + 35, fade(0xFF2A2A36));
         int filled = Math.round(128 * healthShown);
         for (int i = 0; i < filled; i++) {
-            g.fill(x + 6 + i, y + 31, x + 7 + i, y + 35, Theme.color(i * 0.03f));
+            g.fill(x + 6 + i, y + 31, x + 7 + i, y + 35, fade(Theme.color(i * 0.03f)));
         }
     }
 
@@ -174,16 +194,15 @@ public final class Hud {
         scroll += (focus - scroll) * 0.08f;
 
         panel(g, x, y, 220, 76);
-        g.drawString(font, font.plainSubstrByWidth("♪ " + Lyrics.title(), 208), x + 6, y + 5, Theme.color(0), true);
-        g.enableScissor(x, y + 17, x + 220, y + 74);
+        g.drawString(font, font.plainSubstrByWidth("♪ " + Lyrics.title(), 208), x + 6, y + 5, fade(Theme.color(0)), true);
         for (int i = Math.max(0, focus - 3); i < Math.min(lines.size(), focus + 4); i++) {
             float offset = i - scroll;
             int ly = y + 40 + Math.round(offset * 15);
+            if (ly < y + 16 || ly > y + 66) continue; // outside the panel
             String text = font.plainSubstrByWidth(lines.get(i).text(), 208);
             int color = i == current ? Theme.color(1)
                     : Theme.alpha(0xFFFFFF, Math.max(0.15f, 0.6f - Math.abs(offset) * 0.2f));
-            g.drawString(font, text, x + 110 - font.width(text) / 2, ly, color, i == current);
+            g.drawString(font, text, x + 110 - font.width(text) / 2, ly, fade(color), i == current);
         }
-        g.disableScissor();
     }
 }

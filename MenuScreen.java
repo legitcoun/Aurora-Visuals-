@@ -18,7 +18,7 @@ public final class MenuScreen extends Screen {
     }
 
     private int left() {
-        return width / 2 - (COL * 3 + 16) / 2;
+        return width / 2 - (COL * 2 + 8) / 2;
     }
 
     private int top() {
@@ -32,7 +32,7 @@ public final class MenuScreen extends Screen {
     /** Top-left corner of a category panel: where the user left it, or the default. */
     private int[] panel(Module.Category c) {
         int[] saved = Config.get().panels.get(c.name());
-        int x = saved != null ? saved[0] : left() + c.ordinal() * (COL + 8);
+        int x = saved != null ? saved[0] : left() + (c.ordinal() - 1) * (COL + 8);
         int y = saved != null ? saved[1] : top();
         return new int[] {Math.max(0, Math.min(width - COL, x)), Math.max(0, Math.min(height - ROW, y))};
     }
@@ -50,6 +50,7 @@ public final class MenuScreen extends Screen {
 
         g.drawCenteredString(font, "✦ AURORA VISUALS ✦", width / 2, top() - 18 + slide, Theme.color(0));
         for (Module.Category category : Module.Category.values()) {
+            if (category == Module.Category.HUD) continue; // managed in the HUD editor
             int[] p = panel(category);
             int x = p[0], y = p[1] + slide;
             g.fill(x, y, x + COL, y + ROW, 0xF0181824);
@@ -82,6 +83,7 @@ public final class MenuScreen extends Screen {
         // Last drawn panel is on top, so test in reverse order.
         Module.Category[] categories = Module.Category.values();
         for (int i = categories.length - 1; i >= 0; i--) {
+            if (categories[i] == Module.Category.HUD) continue;
             int[] p = panel(categories[i]);
             if (inside(mx, my, p[0], p[1], COL, ROW)) {
                 dragged = categories[i];

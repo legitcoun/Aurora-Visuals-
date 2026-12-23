@@ -9,7 +9,8 @@ Kliencki mod Fabric (Minecraft 1.21.4) z wizualami PvP i tekstami piosenek.
 Wymagane: Fabric Loader i Fabric API dla 1.21.4.
 
 ## Sterowanie
-- Prawy Shift: menu (moduły, motyw, edycja HUD)
+- Prawy Shift: menu (efekty, muzyka, motyw, edycja HUD)
+- Edit HUD: przeciągaj elementy; PPM na pustym polu: włączanie/wyłączanie; PPM na elemencie: rozmiar i przezroczystość
 - `/aurora song wykonawca tytuł` – ręczny wybór piosenki (zegar rusza od komendy)
 - `/aurora auto` – powrót do automatycznego wykrywania
 - `/aurora offset 500` – przesunięcie tekstu w ms (dodatnie = szybciej)

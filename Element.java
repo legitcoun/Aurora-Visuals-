@@ -27,17 +27,33 @@ public enum Element {
         this.defY = defY;
     }
 
+    public float scale() {
+        return Math.max(0.5f, Math.min(2f, Config.get().scales.getOrDefault(name(), 1f)));
+    }
+
+    public float opacity() {
+        return Math.max(0.15f, Math.min(1f, Config.get().opacities.getOrDefault(name(), 1f)));
+    }
+
+    public int scaledWidth() {
+        return Math.round(width * scale());
+    }
+
+    public int scaledHeight() {
+        return Math.round(height * scale());
+    }
+
     private float[] pos() {
         float[] p = Config.get().positions.get(name());
         return p != null && p.length == 2 ? p : new float[] {defX, defY};
     }
 
     public int x(int screenWidth) {
-        return Math.max(0, Math.min(screenWidth - width, Math.round(pos()[0] * screenWidth)));
+        return Math.max(0, Math.min(screenWidth - scaledWidth(), Math.round(pos()[0] * screenWidth)));
     }
 
     public int y(int screenHeight) {
-        return Math.max(0, Math.min(screenHeight - height, Math.round(pos()[1] * screenHeight)));
+        return Math.max(0, Math.min(screenHeight - scaledHeight(), Math.round(pos()[1] * screenHeight)));
     }
 
     public void move(int x, int y, int screenWidth, int screenHeight) {

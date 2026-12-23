@@ -15,6 +15,8 @@ public final class Config {
     public Map<String, float[]> positions = new HashMap<>();
     /** Menu category panels, pixel positions. */
     public Map<String, int[]> panels = new HashMap<>();
+    public Map<String, Float> scales = new HashMap<>();
+    public Map<String, Float> opacities = new HashMap<>();
     public int theme = 0;
     public int lyricsOffsetMs = 0;
 
