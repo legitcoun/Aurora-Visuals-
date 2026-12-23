@@ -6,8 +6,19 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-      - name: Rozpakuj zrodla
-        run: unzip -q aurora-source.zip -d mod
+      - name: Uloz pliki w foldery
+        run: |
+          J=src/main/java/dev/aurora
+          R=src/main/resources
+          mkdir -p $J/fx $J/gui $J/hud $J/lyrics $J/mixin $R/assets/auroravisuals/lang
+          mv Aurora.java Config.java Module.java Theme.java $J/
+          mv Effects.java Draw.java $J/fx/
+          mv MenuScreen.java HudEditorScreen.java $J/gui/
+          mv Hud.java Element.java Tps.java $J/hud/
+          mv Lyrics.java MediaWatcher.java $J/lyrics/
+          mv ClientPacketListenerMixin.java $J/mixin/
+          mv fabric.mod.json media.ps1 auroravisuals.mixins.json $R/
+          mv en_us.json $R/assets/auroravisuals/lang/
       - uses: actions/setup-java@v5
         with:
           distribution: microsoft
@@ -16,8 +27,8 @@ jobs:
         with:
           gradle-version: '9.9.4'
       - run: gradle build --stacktrace
-        working-directory: mod
+        working-directory: .
       - uses: actions/upload-artifact@v7
         with:
           name: aurora-visuals
-          path: mod/build/libs/*.jar
+          path: build/libs/*.jar
