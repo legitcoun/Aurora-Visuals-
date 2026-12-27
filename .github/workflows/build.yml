@@ -12,7 +12,7 @@ jobs:
           R=src/main/resources
           mkdir -p $J/fx $J/gui $J/hud $J/lyrics $J/mixin $R/assets/auroravisuals/lang
           mv Aurora.java Config.java Module.java Theme.java $J/
-          mv Effects.java Draw.java $J/fx/
+          mv Effects.java Draw.java Extras.java $J/fx/
           mv MenuScreen.java HudEditorScreen.java $J/gui/
           mv Hud.java Element.java Tps.java $J/hud/
           mv Lyrics.java MediaWatcher.java $J/lyrics/
