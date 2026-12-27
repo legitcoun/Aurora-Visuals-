@@ -105,6 +105,18 @@ public final class Hud {
                 }
             }
             case LYRICS -> lyrics(g, font, x, y, preview);
+            case COORDS -> label(g, font, x, y, "XYZ " + p.blockPosition().getX() + " " + p.blockPosition().getY() + " " + p.blockPosition().getZ());
+            case TOTEMS -> {
+                int count = 0;
+                for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                    ItemStack stack = p.getInventory().getItem(i);
+                    if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) count += stack.getCount();
+                }
+                if (count > 0 || preview) {
+                    g.renderItem(new ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING), x + 2, y + 2);
+                    g.drawString(font, "x" + count, x + 22, y + 6, fade(0xFFFFFFFF), true);
+                }
+            }
             // Right aligned, so it sits flush in the corner.
             case TPS -> label(g, font, x + e.width - font.width(Tps.text()) - 12, y, Tps.text());
         }

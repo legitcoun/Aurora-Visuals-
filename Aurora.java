@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.aurora.fx.Effects;
+import dev.aurora.fx.Extras;
 import dev.aurora.gui.MenuScreen;
 import dev.aurora.hud.Hud;
 import dev.aurora.hud.Tps;
@@ -36,18 +37,26 @@ public final class Aurora implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menu.consumeClick()) mc.setScreen(new MenuScreen());
             Effects.tick(mc);
+            Extras.tick(mc);
             Lyrics.tick();
         });
 
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-            if (level.isClientSide()) Effects.attack(entity);
+            if (level.isClientSide()) {
+                Effects.attack(entity);
+                Extras.attack();
+            }
             return InteractionResult.PASS;
         });
 
         WorldRenderEvents.AFTER_ENTITIES.register(Effects::render);
+        WorldRenderEvents.AFTER_ENTITIES.register(Extras::world);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> Tps.reset());
 
-        HudRenderCallback.EVENT.register((graphics, delta) -> Hud.render(graphics));
+        HudRenderCallback.EVENT.register((graphics, delta) -> {
+            Extras.screen(graphics);
+            Hud.render(graphics);
+        });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
                 ClientCommandManager.literal("aurora")

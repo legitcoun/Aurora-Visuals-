@@ -18,9 +18,19 @@ public enum Module {
     CHINA_HAT("China hat (F5)", Category.WORLD, true),
     TARGET_RING("Target ring", Category.WORLD, true),
     FIREFLIES("Fireflies", Category.WORLD, true),
-    LYRICS("Lyrics flow", Category.MUSIC, true);
+    LYRICS("Lyrics flow", Category.MUSIC, true),
+    SCREEN_STARS("Screen stars", Category.EXTRA, true),
+    SNOW("Snow", Category.EXTRA, false),
+    STAR_ORBIT("Star orbit (F5)", Category.EXTRA, true),
+    HALO("Halo (F5)", Category.EXTRA, false),
+    HIT_MARKER("Hit marker", Category.EXTRA, true),
+    HIT_SOUND("Hit sound", Category.EXTRA, false),
+    DAMAGE_NUMBERS("Damage numbers", Category.EXTRA, true),
+    TOGGLE_SPRINT("Toggle sprint", Category.EXTRA, false),
+    COORDS("Coordinates", Category.HUD, true),
+    TOTEMS("Totem counter", Category.HUD, true);
 
-    public enum Category { HUD, WORLD, MUSIC }
+    public enum Category { HUD, WORLD, MUSIC, EXTRA }
 
     public final String title;
     public final Category category;

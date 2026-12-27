@@ -18,7 +18,7 @@ public final class MenuScreen extends Screen {
     }
 
     private int left() {
-        return width / 2 - (COL * 2 + 8) / 2;
+        return width / 2 - (COL * 3 + 16) / 2;
     }
 
     private int top() {
