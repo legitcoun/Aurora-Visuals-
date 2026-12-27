@@ -34,7 +34,7 @@ public final class HudEditorScreen extends Screen {
 
     private static List<Module> modules() {
         return Arrays.stream(Module.values())
-                .filter(m -> m.category == Module.Category.HUD || m == Module.LYRICS)
+                .filter(m -> m.category == Module.Category.HUD || Arrays.stream(Element.values()).anyMatch(e -> e.module == m))
                 .toList();
     }
 

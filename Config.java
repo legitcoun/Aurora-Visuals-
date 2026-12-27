@@ -17,6 +17,10 @@ public final class Config {
     public Map<String, int[]> panels = new HashMap<>();
     public Map<String, Float> scales = new HashMap<>();
     public Map<String, Float> opacities = new HashMap<>();
+    /** Per HUD element; 0 or missing means the default colour. */
+    public Map<String, Integer> textColors = new HashMap<>();
+    public Map<String, Integer> bgColors = new HashMap<>();
+    public Map<String, Float> bgAlphas = new HashMap<>();
     public int theme = 0;
     public int lyricsOffsetMs = 0;
 
@@ -37,6 +41,54 @@ public final class Config {
             if (instance == null) instance = new Config();
         }
         return instance;
+    }
+
+    private static Path profileDir() {
+        return FabricLoader.getInstance().getConfigDir().resolve("auroravisuals-configs");
+    }
+
+    private static Path profile(String name) {
+        return profileDir().resolve(name + ".json");
+    }
+
+    public static java.util.List<String> profiles() {
+        try (var files = Files.list(profileDir())) {
+            return files.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".json"))
+                    .map(n -> n.substring(0, n.length() - 5)).sorted().toList();
+        } catch (IOException e) {
+            return java.util.List.of();
+        }
+    }
+
+    public static void saveProfile(String name) {
+        String safe = name.replaceAll("[^a-zA-Z0-9_-]", "_");
+        if (safe.isEmpty()) return;
+        try {
+            Files.createDirectories(profileDir());
+            Files.writeString(profile(safe), GSON.toJson(get()));
+        } catch (IOException e) {
+            Aurora.LOG.warn("Could not save profile", e);
+        }
+    }
+
+    public static void loadProfile(String name) {
+        try {
+            Config loaded = GSON.fromJson(Files.readString(profile(name)), Config.class);
+            if (loaded != null) {
+                instance = loaded;
+                save();
+            }
+        } catch (Exception e) {
+            Aurora.LOG.warn("Could not load profile", e);
+        }
+    }
+
+    public static void deleteProfile(String name) {
+        try {
+            Files.deleteIfExists(profile(name));
+        } catch (IOException e) {
+            Aurora.LOG.warn("Could not delete profile", e);
+        }
     }
 
     public static void save() {

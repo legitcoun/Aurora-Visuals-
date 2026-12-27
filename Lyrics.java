@@ -34,6 +34,14 @@ public final class Lyrics {
     private static long manualStart;
 
     public static List<Line> lines() { return lines; }
+    public static long duration() {
+        var s = MediaWatcher.song();
+        return s == null ? 0 : s.durationMs();
+    }
+    public static boolean playing() {
+        var s = MediaWatcher.song();
+        return s != null && s.playing();
+    }
     public static String title() { return title; }
 
     public static long position() {
