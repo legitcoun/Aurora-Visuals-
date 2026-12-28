@@ -61,7 +61,7 @@ public final class Hud {
 
     /** @param preview true in the HUD editor, where empty elements show sample content. */
     public static void draw(GuiGraphics g, Minecraft mc, Element e, int left, int top, boolean preview) {
-        opacity = e.opacity();
+        opacity = 1f; // transparency is set separately for text and background
         current = e;
         g.pose().pushPose();
         g.pose().translate(left, top, 0);
@@ -75,8 +75,11 @@ public final class Hud {
     private static Element current = Element.WATERMARK;
 
     private static int text(int fallback) {
-        int c = dev.aurora.Config.get().textColors.getOrDefault(current.name(), 0);
-        return c == 0 ? fallback : 0xFF000000 | c;
+        var config = dev.aurora.Config.get();
+        int c = config.textColors.getOrDefault(current.name(), 0);
+        int color = c == 0 ? fallback : 0xFF000000 | c;
+        int a = Math.round((color >>> 24) * config.textAlphas.getOrDefault(current.name(), 1f));
+        return Math.max(4, a) << 24 | color & 0xFFFFFF;
     }
 
     private static int background() {
@@ -192,7 +195,7 @@ public final class Hud {
 
         panel(g, x, y, 140, 40);
         g.drawString(mc.font, mc.font.plainSubstrByWidth(name, 128), x + 6, y + 6, fade(text(0xFFFFFFFF)), true);
-        g.drawString(mc.font, String.format("%.1f HP", health), x + 6, y + 18, fade(0xFFB8B8C8), true);
+        g.drawString(mc.font, String.format("%.1f HP", health), x + 6, y + 18, fade(text(0xFFB8B8C8)), true);
         g.fill(x + 6, y + 31, x + 134, y + 35, fade(0xFF2A2A36));
         int filled = Math.round(128 * healthShown);
         for (int i = 0; i < filled; i++) {
@@ -220,7 +223,7 @@ public final class Hud {
         scroll += (focus - scroll) * 0.08f;
 
         panel(g, x, y, 220, 76);
-        g.drawString(font, font.plainSubstrByWidth("♪ " + Lyrics.title(), 208), x + 6, y + 5, fade(Theme.color(0)), true);
+        g.drawString(font, font.plainSubstrByWidth("♪ " + Lyrics.title(), 208), x + 6, y + 5, fade(text(Theme.color(0))), true);
         for (int i = Math.max(0, focus - 3); i < Math.min(lines.size(), focus + 4); i++) {
             float offset = i - scroll;
             int ly = y + 40 + Math.round(offset * 15);
@@ -228,7 +231,7 @@ public final class Hud {
             String text = font.plainSubstrByWidth(lines.get(i).text(), 208);
             int color = i == current ? Theme.color(1)
                     : Theme.alpha(0xFFFFFF, Math.max(0.15f, 0.6f - Math.abs(offset) * 0.2f));
-            g.drawString(font, text, x + 110 - font.width(text) / 2, ly, fade(color), i == current);
+            g.drawString(font, text, x + 110 - font.width(text) / 2, ly, fade(text(color)), i == current);
         }
     }
 }

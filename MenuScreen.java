@@ -3,7 +3,6 @@ package dev.aurora.gui;
 import dev.aurora.Config;
 import dev.aurora.Module;
 import dev.aurora.Theme;
-import dev.aurora.hud.Element;
 import dev.aurora.lyrics.Lyrics;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,14 +14,11 @@ import net.minecraft.network.chat.Component;
 /** Four tabs: module columns, config profiles, HUD styling and music. */
 public final class MenuScreen extends Screen {
     private static final String[] TABS = {"Modules", "Config", "HUD", "Spotify"};
-    private static final int[] SWATCHES = {0, 0xFFFFFF, 0x101018, 0xFF5555, 0xFFAA33, 0xFFFF55, 0x55FF88, 0x55DDFF, 0x5577FF, 0xAA66FF, 0xFF77CC};
     private static int tab;
-    private static Element selected = Element.WATERMARK;
 
     private record Hit(int x, int y, int w, int h, Runnable action) {}
     private final List<Hit> hits = new ArrayList<>();
     private EditBox name;
-    private int sliderX = -1;
 
     public MenuScreen() {
         super(Component.literal("Aurora Visuals"));
@@ -51,30 +47,35 @@ public final class MenuScreen extends Screen {
             int index = i;
             int x = width / 2 - 142 + i * 72;
             button(g, x, 10, 68, 18, TABS[i], tab == i, mx, my, () -> {
-                tab = index;
-                rebuildWidgets();
+                if (index == 2) {
+                    minecraft.setScreen(new HudEditorScreen());
+                } else {
+                    tab = index;
+                    rebuildWidgets();
+                }
             });
         }
         switch (tab) {
             case 0 -> modules(g, mx, my);
             case 1 -> configs(g, mx, my);
-            case 2 -> hud(g, mx, my);
             default -> music(g, mx, my);
         }
     }
 
     private void modules(GuiGraphics g, int mx, int my) {
-        Module.Category[] categories = Module.Category.values();
+        Module.Category[] categories = java.util.Arrays.stream(Module.Category.values())
+                .filter(c -> c != Module.Category.HUD).toArray(Module.Category[]::new);
         int col = Math.min(104, (width - 24) / categories.length);
         int left = (width - col * categories.length - 4 * (categories.length - 1)) / 2;
         for (Module.Category c : categories) {
-            int x = left + c.ordinal() * (col + 4), y = 40;
+            int x = left + java.util.Arrays.asList(categories).indexOf(c) * (col + 4), y = 40;
             g.fill(x, y, x + col, y + 18, 0xF4101016);
             g.fill(x, y + 17, x + col, y + 18, Theme.color(c.ordinal()));
             g.drawCenteredString(font, c.name(), x + col / 2, y + 5, 0xFFFFFFFF);
             y += 18;
             for (Module m : Module.values()) {
-                if (m.category != c) continue;
+                // HUD mods are switched only from the list in the HUD editor.
+                if (m.category != c || HudEditorScreen.modules().contains(m)) continue;
                 boolean hover = mx >= x && mx < x + col && my >= y && my < y + 15;
                 g.fill(x, y, x + col, y + 15, hover ? 0xF0262634 : 0xE0181820);
                 if (m.on()) g.fill(x, y, x + 2, y + 15, Theme.color(y * 0.03f));
@@ -102,40 +103,6 @@ public final class MenuScreen extends Screen {
             Config.get().theme = Theme.index() + 1;
             Config.save();
         });
-    }
-
-    private void hud(GuiGraphics g, int mx, int my) {
-        int x = width / 2 - 160, y = 38;
-        for (Element e : Element.values()) {
-            button(g, x, y, 100, 15, e.module.title, e == selected, mx, my, () -> selected = e);
-            y += 16;
-        }
-        String key = selected.name();
-        x += 112;
-        button(g, x, 38, 208, 18, selected.module.on() ? "Widoczny: TAK" : "Widoczny: NIE", selected.module.on(), mx, my, selected.module::toggle);
-        g.drawString(font, "Kolor tekstu (A = domyslny)", x, 64, 0xFFB8B8C8, false);
-        swatches(g, x, 76, Config.get().textColors.getOrDefault(key, 0), c -> Config.get().textColors.put(key, c));
-        g.drawString(font, "Kolor tla (A = domyslny)", x, 98, 0xFFB8B8C8, false);
-        swatches(g, x, 110, Config.get().bgColors.getOrDefault(key, 0), c -> Config.get().bgColors.put(key, c));
-        float alpha = Config.get().bgAlphas.getOrDefault(key, 0.63f);
-        g.drawString(font, "Krycie tla: " + Math.round(alpha * 100) + "%", x, 132, 0xFFB8B8C8, false);
-        g.fill(x, 144, x + 208, 150, 0xFF2A2A36);
-        g.fill(x, 144, x + Math.round(208 * alpha), 150, Theme.color(0));
-        sliderX = x;
-        button(g, x, 160, 208, 20, "Przesuwaj elementy", true, mx, my, () -> minecraft.setScreen(new HudEditorScreen()));
-    }
-
-    private void swatches(GuiGraphics g, int x, int y, int current, java.util.function.IntConsumer set) {
-        for (int i = 0; i < SWATCHES.length; i++) {
-            int color = SWATCHES[i], sx = x + i * 19;
-            g.fill(sx - 1, y - 1, sx + 17, y + 17, color == current ? 0xFFFFFFFF : 0xFF303040);
-            g.fill(sx, y, sx + 16, y + 16, color == 0 ? 0xFF181820 : 0xFF000000 | color);
-            if (color == 0) g.drawString(font, "A", sx + 5, y + 4, 0xFFFFFFFF, false);
-            hits.add(new Hit(sx, y, 16, 16, () -> {
-                set.accept(color);
-                Config.save();
-            }));
-        }
     }
 
     private void music(GuiGraphics g, int mx, int my) {
@@ -181,16 +148,9 @@ public final class MenuScreen extends Screen {
         hits.add(new Hit(x, y, w, h, action));
     }
 
-    private boolean slide(double mx, double my) {
-        if (tab != 2 || my < 141 || my > 154 || mx < sliderX - 4 || mx > sliderX + 212) return false;
-        Config.get().bgAlphas.put(selected.name(), (float) Math.max(0, Math.min(1, (mx - sliderX) / 208)));
-        return true;
-    }
-
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0) {
-            if (slide(mx, my)) return true;
             for (Hit h : List.copyOf(hits)) {
                 if (mx >= h.x && mx < h.x + h.w && my >= h.y && my < h.y + h.h) {
                     h.action.run();
@@ -199,11 +159,6 @@ public final class MenuScreen extends Screen {
             }
         }
         return super.mouseClicked(mx, my, button);
-    }
-
-    @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        return slide(mx, my) || super.mouseDragged(mx, my, button, dx, dy);
     }
 
     @Override
