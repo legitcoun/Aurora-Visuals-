@@ -22,6 +22,7 @@ public final class Config {
     public Map<String, Integer> bgColors = new HashMap<>();
     public Map<String, Float> bgAlphas = new HashMap<>();
     public Map<String, Float> textAlphas = new HashMap<>();
+    public boolean gui3d = false;
     public int theme = 0;
     public int lyricsOffsetMs = 0;
 

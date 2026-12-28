@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.aurora.fx.Effects;
 import dev.aurora.fx.Extras;
+import dev.aurora.gui.Menu3DScreen;
 import dev.aurora.gui.MenuScreen;
 import dev.aurora.hud.Hud;
 import dev.aurora.hud.Tps;
@@ -35,7 +36,7 @@ public final class Aurora implements ClientModInitializer {
                 "key.auroravisuals.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "key.category.auroravisuals.main"));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            while (menu.consumeClick()) mc.setScreen(new MenuScreen());
+            while (menu.consumeClick()) mc.setScreen(Menu3DScreen.open());
             Effects.tick(mc);
             Extras.tick(mc);
             Lyrics.tick();
@@ -52,6 +53,7 @@ public final class Aurora implements ClientModInitializer {
         WorldRenderEvents.AFTER_ENTITIES.register(Effects::render);
         WorldRenderEvents.AFTER_ENTITIES.register(Extras::world);
         WorldRenderEvents.AFTER_ENTITIES.register(Extras::outline);
+        WorldRenderEvents.AFTER_ENTITIES.register(Menu3DScreen::world);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> Tps.reset());
 
         HudRenderCallback.EVENT.register((graphics, delta) -> {

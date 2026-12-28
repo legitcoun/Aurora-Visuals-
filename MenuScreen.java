@@ -24,6 +24,11 @@ public final class MenuScreen extends Screen {
         super(Component.literal("Aurora Visuals"));
     }
 
+    static MenuScreen configTab() {
+        tab = 1;
+        return new MenuScreen();
+    }
+
     @Override
     protected void init() {
         name = null;
@@ -103,6 +108,16 @@ public final class MenuScreen extends Screen {
             Config.get().theme = Theme.index() + 1;
             Config.save();
         });
+        button(g, x, y + 28, 260, 18, "GUI 3D: " + (Config.get().gui3d ? "ON" : "OFF"), Config.get().gui3d, mx, my, this::toggle3d);
+    }
+
+    private void toggle3d() {
+        Config.get().gui3d = !Config.get().gui3d;
+        Config.save();
+        if (Config.get().gui3d) {
+            tab = 0;
+            minecraft.setScreen(Menu3DScreen.open());
+        }
     }
 
     private void music(GuiGraphics g, int mx, int my) {
