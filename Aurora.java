@@ -51,6 +51,7 @@ public final class Aurora implements ClientModInitializer {
 
         WorldRenderEvents.AFTER_ENTITIES.register(Effects::render);
         WorldRenderEvents.AFTER_ENTITIES.register(Extras::world);
+        WorldRenderEvents.AFTER_ENTITIES.register(Extras::outline);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> Tps.reset());
 
         HudRenderCallback.EVENT.register((graphics, delta) -> {

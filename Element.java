@@ -15,7 +15,8 @@ public enum Element {
     LYRICS(Module.LYRICS, 220, 76, 0.70f, 0.05f),
     TPS(Module.TPS, 70, 16, 1f, 1f),
     COORDS(Module.COORDS, 130, 16, 0.01f, 0.18f),
-    TOTEMS(Module.TOTEMS, 40, 20, 0.55f, 0.86f);
+    TOTEMS(Module.TOTEMS, 40, 20, 0.55f, 0.86f),
+    INVENTORY(Module.INVENTORY, 166, 58, 0.99f, 0.75f);
 
     public final Module module;
     public final int width, height;

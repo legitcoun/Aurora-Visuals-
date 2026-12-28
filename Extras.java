@@ -11,6 +11,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -22,6 +25,9 @@ public final class Extras {
     private static LivingEntity watched;
     private static float watchedHealth;
     private static boolean sprintHeld;
+
+    private static LivingEntity victim;
+    private static int tung = -1;
 
     public static void attack() {
         LocalPlayer p = Minecraft.getInstance().player;
@@ -36,6 +42,21 @@ public final class Extras {
         }
         long now = System.currentTimeMillis();
         LivingEntity t = Effects.target;
+
+        if (t != null && !t.isDeadOrDying()) victim = t;
+        if (victim != null && victim.isDeadOrDying()) {
+            if (Module.KILL_SOUND.on() && now - Effects.lastHit < 3000) tung = 0;
+            victim = null;
+        }
+        // Our own "tung tung tung": three drum hits, five ticks apart.
+        if (tung >= 0) {
+            if (tung % 5 == 0) {
+                float pitch = tung == 10 ? 0.6f : 0.8f;
+                mc.player.playSound(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1f, pitch);
+                mc.player.playSound(SoundEvents.NOTE_BLOCK_BASS.value(), 1f, pitch);
+            }
+            tung = tung >= 10 ? -1 : tung + 1;
+        }
         if (t != null && t == watched && t.getHealth() < watchedHealth) {
             NUMBERS.add(new Number(String.format("-%.1f", watchedHealth - t.getHealth()), now, (int) (Math.random() * 50) - 25));
         }
@@ -101,6 +122,29 @@ public final class Extras {
                         Theme.alpha(Theme.color(n.dx()), Math.max(0.05f, 1 - t)), true);
             }
         }
+    }
+
+    public static void outline(WorldRenderContext context) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!Module.BLOCK_OUTLINE.on() || mc.level == null || context.consumers() == null || context.matrixStack() == null) return;
+        if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
+        var shape = mc.level.getBlockState(hit.getBlockPos()).getShape(mc.level, hit.getBlockPos());
+        if (shape.isEmpty()) return;
+        AABB b = shape.bounds().move(hit.getBlockPos()).inflate(0.003);
+        Draw d = new Draw(context.consumers().getBuffer(RenderType.debugQuads()),
+                context.matrixStack().last().pose(), context.camera().getPosition());
+        int a = Theme.alpha(Theme.color(0), 0.35f), c = Theme.alpha(Theme.color(2), 0.12f);
+        double x = b.minX, y = b.minY, z = b.minZ, X = b.maxX, Y = b.maxY, Z = b.maxZ;
+        face(d, a, c, new Vec3(x, Y, z), new Vec3(X, Y, z), new Vec3(X, Y, Z), new Vec3(x, Y, Z));
+        face(d, a, c, new Vec3(x, y, z), new Vec3(X, y, z), new Vec3(X, y, Z), new Vec3(x, y, Z));
+        face(d, a, c, new Vec3(x, y, z), new Vec3(X, y, z), new Vec3(X, Y, z), new Vec3(x, Y, z));
+        face(d, a, c, new Vec3(x, y, Z), new Vec3(X, y, Z), new Vec3(X, Y, Z), new Vec3(x, Y, Z));
+        face(d, a, c, new Vec3(x, y, z), new Vec3(x, y, Z), new Vec3(x, Y, Z), new Vec3(x, Y, z));
+        face(d, a, c, new Vec3(X, y, z), new Vec3(X, y, Z), new Vec3(X, Y, Z), new Vec3(X, Y, z));
+    }
+
+    private static void face(Draw d, int a, int c, Vec3 p1, Vec3 p2, Vec3 p3, Vec3 p4) {
+        d.quad(p1, a, p2, c, p3, a, p4, c);
     }
 
     public static void world(WorldRenderContext context) {

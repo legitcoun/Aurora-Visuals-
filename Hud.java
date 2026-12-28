@@ -122,6 +122,15 @@ public final class Hud {
                 }
             }
             case LYRICS -> lyrics(g, font, x, y, preview);
+            case INVENTORY -> {
+                panel(g, x, y, 166, 58);
+                for (int slot = 9; slot < 36; slot++) {
+                    ItemStack stack = p.getInventory().getItem(slot);
+                    int sx = x + 2 + (slot - 9) % 9 * 18, sy = y + 2 + (slot - 9) / 9 * 18;
+                    g.renderItem(stack, sx, sy);
+                    g.renderItemDecorations(font, stack, sx, sy);
+                }
+            }
             case COORDS -> label(g, font, x, y, "XYZ " + p.blockPosition().getX() + " " + p.blockPosition().getY() + " " + p.blockPosition().getZ());
             case TOTEMS -> {
                 int count = 0;

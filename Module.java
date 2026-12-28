@@ -28,7 +28,10 @@ public enum Module {
     DAMAGE_NUMBERS("Damage numbers", Category.COMBAT, true),
     TOGGLE_SPRINT("Toggle sprint", Category.MISC, false),
     COORDS("Coordinates", Category.HUD, true),
-    TOTEMS("Totem counter", Category.HUD, true);
+    TOTEMS("Totem counter", Category.HUD, true),
+    KILL_SOUND("Tung tung kill", Category.COMBAT, true),
+    BLOCK_OUTLINE("Block highlight", Category.WORLD, true),
+    INVENTORY("Inventory HUD", Category.HUD, false);
 
     public enum Category { COMBAT, WORLD, COSMETIC, HUD, MISC }
 
